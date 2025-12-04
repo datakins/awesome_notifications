@@ -115,23 +115,23 @@ open class AudioUtils: MediaUtils {
     }
     
     open func getSoundFromResource(_ mediaPath:String) -> UNNotificationSound? {
-        var mediaPath:String? = cleanMediaPath(mediaPath)
+        var cleanedPath:String? = cleanMediaPath(mediaPath)
         
-        //do {
-            if mediaPath!.replaceRegex("^.*\\/([^\\/]+)$", replaceWith: "$1") {
-                var topPath:String? = Bundle.main.url(forResource: mediaPath!, withExtension: "aiff")?.absoluteString
-                
-                if ((topPath?.replaceRegex("^.*\\/([^\\/]+)$", replaceWith: "$1")) != nil){
-                    return UNNotificationSound(named: UNNotificationSoundName(rawValue: topPath!))
-                }
-                return UNNotificationSound.default
-            }
-            return nil
-          /*
-        } catch let error {
-            Logger.e("AudioUtils", error)
-            return nil
-        }*/
+        // cleanMediaPath가 nil을 반환하면 원본 mediaPath 사용 (prefix가 없는 경우)
+        var finalPath = cleanedPath ?? mediaPath
+        
+        // 경로에서 파일명만 추출 (경로가 있으면)
+        if finalPath.contains("/") {
+            finalPath.replaceRegex("^.*\\/([^\\/]+)$", replaceWith: "$1")
+        }
+        // 이미 파일명만 있는 경우 (예: "alarm_sound")
+        let fileName = finalPath
+        
+        // Bundle에서 .aiff 파일 찾기
+        if Bundle.main.url(forResource: fileName, withExtension: "aiff") != nil {
+            return UNNotificationSound(named: UNNotificationSoundName(rawValue: fileName))
+        }
+        return UNNotificationSound.default
     }
     
     public func isValidSound(_ mediaPath:String?) -> Bool {
